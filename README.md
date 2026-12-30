@@ -1,8 +1,18 @@
-# HiTechCloud Dedicated Server & Colocation for Paymenter
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="HiTechCloud Dedicated Server for Paymenter: Paymenter extension for HiTechCloud Dedicated Server: paid invoice in, service out"></p>
 
-[Tiếng Việt](README.vi.md) · Part of the [HiTechCloud reseller extensions for Paymenter](https://github.com/hitechcloudvn/hitechcloud-paymenter-core)
+# HiTechCloud Dedicated Server for Paymenter
 
-Paymenter server extension **`HiTechCloudDedicated`** that resells HiTechCloud Dedicated Server & Colocation (Dedicated Server VN/VX1/Singapore, Bare Metal GPU, Colocation) from [my.hitechcloud.vn](https://my.hitechcloud.vn) through the public User API. Your customers order and pay in Paymenter; the extension orders the service on your HiTechCloud reseller account and pays it from your account credit.
+**English** · [Tiếng Việt](README.vi.md)
+
+Paymenter server extension `HiTechCloudDedicated` for reselling HiTechCloud Dedicated Server VN, VX1 and Singapore, Bare Metal GPU and Colocation. When the customer pays the first invoice in Paymenter, the extension orders the service on your [my.hitechcloud.vn](https://my.hitechcloud.vn) account through the public User API and pays it from your credit; paid renewal invoices renew it. Built with [hitechcloud-paymenter-core](https://github.com/hitechcloudvn/hitechcloud-paymenter-core), bundled in the release zip.
+
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/hitechcloud-paymenter-dedicated-en.pptx), [PDF](docs/presentation/hitechcloud-paymenter-dedicated-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What the Paymenter extension does: Order on first payment; Server power buttons; Renewal on paid invoice; Import from artisan; Suspend by power; Upgrade and terminate"></p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="First invoice paid → Order and payment → Server handed over → Renewal invoice paid"></p>
 
 ## Requirements
 
@@ -10,7 +20,7 @@ Paymenter 1.6+, PHP 8.3+, a my.hitechcloud.vn account with a personal access tok
 
 ## Install
 
-1. Download `hitechcloud-paymenter-dedicated-vX.Y.Z.zip` from [Releases](../../releases) and extract it into `extensions/Servers/` (you get `extensions/Servers/HiTechCloudDedicated/` with the bundled libraries in `lib/`; Guzzle comes from Paymenter).
+1. Download `hitechcloud-paymenter-dedicated-vX.Y.Z.zip` from [Releases](https://github.com/hitechcloudvn/hitechcloud-paymenter-dedicated/releases) and extract it into `extensions/Servers/` (you get `extensions/Servers/HiTechCloudDedicated/` with the bundled libraries in `lib/`; Guzzle comes from Paymenter).
 2. Admin → Servers → New: extension **HiTechCloud Dedicated Server & Colocation**. Environment **OTE sandbox** first, token, *pay from account credit*, *renew on payment*. Save; the connection is tested.
 3. Import products: `php artisan hitechcloud:import dedicated --server=<server id> --markup=1.2 --rounding=1000 --currency=VND` (add `--rate=` if your currency is not VND, `--publish` to make them visible, `--dry-run` to preview). Or create a product by hand and pick the HiTechCloud product in its server settings.
 
@@ -20,14 +30,14 @@ Paymenter 1.6+, PHP 8.3+, a my.hitechcloud.vn account with a personal access tok
 |---|---|
 | `createServer` (first invoice paid) | `POST /order/{product_id}` with the plan's cycle, hostname/domain and config options, then `POST /invoice/{id}/credit`. Ids are stored as service properties; a retry after a failed payment only pays the open invoice. |
 | Renewal invoice paid | Listener on `Invoice\Paid` → `POST /service/{id}/renew` + credit payment (Paymenter has no renewal hook; can be turned off) |
-| `suspendServer` / `unsuspendServer` | Powers the server off / on (`POST /service/{id}/poweroff|poweron`). |
+| `suspendServer` / `unsuspendServer` | Powers the server off / on (`POST /service/{id}/poweroff\|poweron`). |
 | `terminateServer` | `POST /service/{id}/cancel` `immediate=true` (skipped if already cancelled upstream) |
 | `upgradeServer` | `POST /service/{id}/upgrade` with the new product's HiTechCloud product + credit payment |
 | `getActions` | Upstream status / next due / domain / IP as fields, buttons Power on / Power off / Reboot, a HiTechCloud tab with read-only data |
 | `testConfig` | `GET /details` |
 | `php artisan hitechcloud:import` | Products of the group with marked-up prices, one plan per cycle (1/3/6 months, 1–5 years) |
 
-## Limitations (honest)
+## Limitations
 
 - Operations the User API does not offer **fail with a clear message** instead of pretending to succeed.
 - The upstream service is billed to your HiTechCloud account when it is created, independently of your customer's payment.
@@ -43,3 +53,7 @@ CI runs the shared lifecycle test-suite of the core against this extension with 
 ## License
 
 MIT
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
